@@ -23,16 +23,14 @@ If no message is provided and --key is not used, the message is read from stdin.
 
 Environment:
   TDD_TMUX_SUBMIT_DELAY seconds to wait before the final submit key (default: 0.05)
-
-  CODEX_TMUX_SUBMIT_DELAY is also accepted as a fallback.
 USAGE
 }
 
-session="${TDD_TMUX_SESSION:-${CODEX_TMUX_SESSION:-tdd-agents}}"
-window="${TDD_TMUX_WINDOW:-${CODEX_TMUX_WINDOW:-agents}}"
+session="${TDD_TMUX_SESSION:-tdd-agents}"
+window="${TDD_TMUX_WINDOW:-agents}"
 press_enter=auto
 submit_key=Enter
-submit_delay="${TDD_TMUX_SUBMIT_DELAY:-${CODEX_TMUX_SUBMIT_DELAY:-0.05}}"
+submit_delay="${TDD_TMUX_SUBMIT_DELAY:-0.05}"
 focus_after=1
 keys=()
 target_name=""
@@ -134,14 +132,14 @@ pane_id_for_role() {
   local role="$1"
   local pane_id panes
 
-  if panes="$(tmux list-panes -t "$session:$window" -F '#{pane_id}	#{@tdd_role}	#{@codex_tdd_role}	#{pane_title}' 2>/dev/null)"; then
+  if panes="$(tmux list-panes -t "$session:$window" -F '#{pane_id}	#{@tdd_role}	#{pane_title}' 2>/dev/null)"; then
     pane_id="$(printf '%s\n' "$panes" | pane_id_from_list "$role")" && {
       printf '%s\n' "$pane_id"
       return 0
     }
   fi
 
-  panes="$(tmux list-panes -s -t "$session" -F '#{pane_id}	#{@tdd_role}	#{@codex_tdd_role}	#{pane_title}' 2>/dev/null)" || return 1
+  panes="$(tmux list-panes -s -t "$session" -F '#{pane_id}	#{@tdd_role}	#{pane_title}' 2>/dev/null)" || return 1
   pane_id="$(printf '%s\n' "$panes" | pane_id_from_list "$role")" && {
     printf '%s\n' "$pane_id"
     return 0
@@ -154,8 +152,8 @@ pane_id_from_list() {
   local role="$1"
 
   awk -F '\t' -v role="$role" '
-    $2 == role || $3 == role { print $1; found = 1; exit }
-    $4 == role { fallback = $1 }
+    $2 == role { print $1; found = 1; exit }
+    $3 == role { fallback = $1 }
     END {
       if (!found && fallback != "") {
         print fallback
@@ -167,21 +165,15 @@ pane_id_from_list() {
 
 session_option() {
   local option="$1"
-  local value
-
-  value="$(tmux show-options -qv -t "$session" "$option" 2>/dev/null || true)"
-  if [[ -z "$value" && "$option" == @tdd_* ]]; then
-    value="$(tmux show-options -qv -t "$session" "@codex_tdd_${option#@tdd_}" 2>/dev/null || true)"
-  fi
-  printf '%s' "$value"
+  tmux show-options -qv -t "$session" "$option" 2>/dev/null || true
 }
 
 main_worker_pane_id() {
   local main_window_id="$1"
-  tmux list-panes -t "$main_window_id" -F '#{pane_id}	#{@tdd_role}	#{@codex_tdd_role}	#{pane_title}' |
+  tmux list-panes -t "$main_window_id" -F '#{pane_id}	#{@tdd_role}	#{pane_title}' |
     awk -F '\t' '
-      $2 ~ /^(red|green|refactor)$/ || $3 ~ /^(red|green|refactor)$/ { print $1; found = 1; exit }
-      $4 ~ /^(red|green|refactor)$/ { fallback = $1 }
+      $2 ~ /^(red|green|refactor)$/ { print $1; found = 1; exit }
+      $3 ~ /^(red|green|refactor)$/ { fallback = $1 }
       END {
         if (!found && fallback != "") {
           print fallback

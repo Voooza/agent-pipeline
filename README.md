@@ -23,12 +23,6 @@ agent panes. That keeps test output observable and easy for all roles to inspect
 - `scripts/send-tdd-pane.sh`: sends text or keys to a role pane.
 - `scripts/capture-tdd-pane.sh`: captures output from a role pane.
 
-Compatibility wrappers are also present:
-
-- `scripts/start-codex-tdd-tmux.sh`
-- `scripts/send-codex-pane.sh`
-- `scripts/capture-codex-pane.sh`
-
 ## Quick Start
 
 Default startup uses Codex for every agent role:
@@ -122,9 +116,6 @@ The default agent command is:
 ```bash
 codex --cd {workdir} -c {trust_config} {prompt}
 ```
-
-Old `CODEX_TMUX_*` environment variables are accepted as fallbacks for the
-matching `TDD_TMUX_*` variables.
 
 ## Command Templates
 
@@ -274,8 +265,7 @@ Environment:
 TDD_TMUX_SUBMIT_DELAY
 ```
 
-Default submit delay is `0.05` seconds. `CODEX_TMUX_SUBMIT_DELAY` is accepted as
-a fallback.
+Default submit delay is `0.05` seconds.
 
 ## Capturing Panes
 

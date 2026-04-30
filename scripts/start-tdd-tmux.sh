@@ -62,8 +62,6 @@ Environment defaults:
   TDD_TMUX_SHOW_TEST_PANE, TDD_TMUX_AGENT_COMMAND,
   TDD_TMUX_BOSS_COMMAND, TDD_TMUX_RED_COMMAND,
   TDD_TMUX_GREEN_COMMAND, TDD_TMUX_REFACTOR_COMMAND
-
-  The old CODEX_TMUX_* environment names are also accepted as fallbacks.
 USAGE
 }
 
@@ -294,20 +292,20 @@ render_role_command() {
 }
 
 default_agent_command='codex --cd {workdir} -c {trust_config} {prompt}'
-agent_command="${TDD_TMUX_AGENT_COMMAND:-${CODEX_TMUX_AGENT_COMMAND:-$default_agent_command}}"
+agent_command="${TDD_TMUX_AGENT_COMMAND:-$default_agent_command}"
 
-session="${TDD_TMUX_SESSION:-${CODEX_TMUX_SESSION:-tdd-agents}}"
-window="${TDD_TMUX_WINDOW:-${CODEX_TMUX_WINDOW:-agents}}"
-layout="${TDD_TMUX_LAYOUT:-${CODEX_TMUX_LAYOUT:-full}}"
-show_test_pane="${TDD_TMUX_SHOW_TEST_PANE:-${CODEX_TMUX_SHOW_TEST_PANE:-1}}"
+session="${TDD_TMUX_SESSION:-tdd-agents}"
+window="${TDD_TMUX_WINDOW:-agents}"
+layout="${TDD_TMUX_LAYOUT:-full}"
+show_test_pane="${TDD_TMUX_SHOW_TEST_PANE:-1}"
 attach=1
 kill_existing=0
 workdir="$PWD"
 
-boss_command="${TDD_TMUX_BOSS_COMMAND:-${CODEX_TMUX_BOSS_COMMAND:-$agent_command}}"
-red_command="${TDD_TMUX_RED_COMMAND:-${CODEX_TMUX_RED_COMMAND:-$agent_command}}"
-green_command="${TDD_TMUX_GREEN_COMMAND:-${CODEX_TMUX_GREEN_COMMAND:-$agent_command}}"
-refactor_command="${TDD_TMUX_REFACTOR_COMMAND:-${CODEX_TMUX_REFACTOR_COMMAND:-$agent_command}}"
+boss_command="${TDD_TMUX_BOSS_COMMAND:-$agent_command}"
+red_command="${TDD_TMUX_RED_COMMAND:-$agent_command}"
+green_command="${TDD_TMUX_GREEN_COMMAND:-$agent_command}"
+refactor_command="${TDD_TMUX_REFACTOR_COMMAND:-$agent_command}"
 
 global_config="$(default_global_config)"
 local_config=""
@@ -592,9 +590,6 @@ fi
 tmux set-option -t "$session" @tdd_layout "$layout" >/dev/null
 tmux set-option -t "$session" @tdd_main_window_id "$main_window_id" >/dev/null
 tmux set-option -t "$session" @tdd_show_test_pane "$show_test_pane" >/dev/null
-tmux set-option -t "$session" @codex_tdd_layout "$layout" >/dev/null
-tmux set-option -t "$session" @codex_tdd_main_window_id "$main_window_id" >/dev/null
-tmux set-option -t "$session" @codex_tdd_show_test_pane "$show_test_pane" >/dev/null
 
 tmux set-window-option -t "$main_window_id" pane-border-status top >/dev/null
 tmux set-window-option -t "$main_window_id" pane-border-format ' #{pane_index}: #{@tdd_role} ' >/dev/null
@@ -605,7 +600,6 @@ set_pane_role() {
 
   tmux select-pane -t "$pane_id" -T "$role"
   tmux set-option -p -t "$pane_id" @tdd_role "$role" >/dev/null
-  tmux set-option -p -t "$pane_id" @codex_tdd_role "$role" >/dev/null
 }
 
 configure_role_window() {

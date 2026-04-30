@@ -16,8 +16,8 @@ If no pane is provided, captures the test pane.
 USAGE
 }
 
-session="${TDD_TMUX_SESSION:-${CODEX_TMUX_SESSION:-tdd-agents}}"
-window="${TDD_TMUX_WINDOW:-${CODEX_TMUX_WINDOW:-agents}}"
+session="${TDD_TMUX_SESSION:-tdd-agents}"
+window="${TDD_TMUX_WINDOW:-agents}"
 start_line="-200"
 target_name="test"
 
@@ -76,14 +76,14 @@ pane_id_for_role() {
   local role="$1"
   local pane_id panes
 
-  if panes="$(tmux list-panes -t "$session:$window" -F '#{pane_id}	#{@tdd_role}	#{@codex_tdd_role}	#{pane_title}' 2>/dev/null)"; then
+  if panes="$(tmux list-panes -t "$session:$window" -F '#{pane_id}	#{@tdd_role}	#{pane_title}' 2>/dev/null)"; then
     pane_id="$(printf '%s\n' "$panes" | pane_id_from_list "$role")" && {
       printf '%s\n' "$pane_id"
       return 0
     }
   fi
 
-  panes="$(tmux list-panes -s -t "$session" -F '#{pane_id}	#{@tdd_role}	#{@codex_tdd_role}	#{pane_title}' 2>/dev/null)" || return 1
+  panes="$(tmux list-panes -s -t "$session" -F '#{pane_id}	#{@tdd_role}	#{pane_title}' 2>/dev/null)" || return 1
   pane_id="$(printf '%s\n' "$panes" | pane_id_from_list "$role")" && {
     printf '%s\n' "$pane_id"
     return 0
@@ -96,8 +96,8 @@ pane_id_from_list() {
   local role="$1"
 
   awk -F '\t' -v role="$role" '
-    $2 == role || $3 == role { print $1; found = 1; exit }
-    $4 == role { fallback = $1 }
+    $2 == role { print $1; found = 1; exit }
+    $3 == role { fallback = $1 }
     END {
       if (!found && fallback != "") {
         print fallback
