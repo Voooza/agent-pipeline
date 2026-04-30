@@ -651,7 +651,7 @@ Coordinate a micro-TDD baton loop across red, green, and refactor:
 
 $test_pane_instructions
 
-Use $send_script --session $session red 'message', $send_script --session $session green 'message', and $send_script --session $session refactor 'message' when you need to intervene. Do not ask red to write all tests at once. Do not ask green to implement the whole feature at once. Monitor progress periodically: every minute or two, send short STATUS? pings to the active role or all roles if there has been no visible progress. If someone is stuck, clarify the smallest next action and restart the baton at the correct role. When red reports NO_MORE_TESTS, collect final verification from the test pane and summarize for the user.
+Use $send_script --session $session red 'message', $send_script --session $session green 'message', and $send_script --session $session refactor 'message' when you need to intervene. Do not ask red to write all tests at once. Do not ask green to implement the whole feature at once. Monitor progress periodically: every minute or two, send short STATUS? pings to the active role or all roles if there has been no visible progress. If someone is stuck, clarify the smallest next action and restart the baton at the correct role. When red reports NO_MORE_TESTS, collect final verification from the test pane, inspect git status, and commit the completed work before summarizing for the user. Include only changes made for the current request in the commit; if unrelated changes are present, leave them uncommitted and mention them.
 PROMPT
 )"
 red_prompt="$(cat <<PROMPT

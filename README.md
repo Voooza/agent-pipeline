@@ -7,7 +7,8 @@ do a whole feature in one pass.
 
 The harness creates tmux panes for five roles:
 
-- `boss`: talks to the user and coordinates the loop.
+- `boss`: talks to the user, coordinates the loop, verifies completion, and
+  commits the completed work.
 - `red`: adds exactly one failing test or one small failing test case.
 - `green`: makes that one test pass with the smallest correct change.
 - `refactor`: cleans up the touched code while keeping tests green.
