@@ -82,6 +82,100 @@ scripts/start-tdd-tmux.sh --hide-test-pane
 When hidden, the `test` pane still exists in a background window and still works
 with `send-tdd-pane.sh test ...` and `capture-tdd-pane.sh test`.
 
+## Visuals
+
+Full layout with visible test pane:
+
+```text
+tmux session: tdd-agents
+window: agents
+
++-----------+-----------+-----------+-----------+
+| boss      | red       | green     | refactor  |
+|           |           |           |           |
+| user      | failing   | smallest  | cleanup   |
+| control   | test      | fix       | pass      |
++-----------+-----------+-----------+-----------+
+| test pane: shared command execution and output |
++------------------------------------------------+
+```
+
+Full layout with hidden test pane:
+
+```text
+window: agents
+
++-----------+-----------+-----------+-----------+
+| boss      | red       | green     | refactor  |
++-----------+-----------+-----------+-----------+
+
+background window: agents-test
+
++------------------------------------------------+
+| test pane: still addressable as "test"         |
++------------------------------------------------+
+```
+
+Focus layout with visible test pane:
+
+```text
+window: agents
+
++-----------------------+------------------------+
+| boss                  | active role            |
+|                       | red OR green OR        |
+|                       | refactor               |
++-----------------------+------------------------+
+| test pane: shared command execution and output |
++------------------------------------------------+
+
+background windows:
+  agents-green      inactive role pane
+  agents-refactor   inactive role pane
+```
+
+In focus layout, sending to `red`, `green`, or `refactor` swaps that role into
+the active role slot.
+
+```text
+send-tdd-pane green "..."
+
+before:                         after:
++--------+-----------+          +--------+-----------+
+| boss   | red       |          | boss   | green     |
++--------+-----------+          +--------+-----------+
+
+background:
+  green                          red
+  refactor                       refactor
+```
+
+Focus layout with hidden test pane:
+
+```text
+window: agents
+
++-----------------------+------------------------+
+| boss                  | active role            |
++-----------------------+------------------------+
+
+background windows:
+  agents-test       shared test pane
+  agents-green      inactive role pane
+  agents-refactor   inactive role pane
+```
+
+The baton cycle is intentionally narrow:
+
+```text
+boss -> red -> green -> refactor -> red -> ...
+  ^                                      |
+  |                                      |
+  +---------- final NO_MORE_TESTS -------+
+
+test pane is used by every role for command execution.
+```
+
 ## Startup Options
 
 `scripts/start-tdd-tmux.sh [options] [workdir]`
